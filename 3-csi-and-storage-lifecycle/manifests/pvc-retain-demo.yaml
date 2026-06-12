@@ -1,0 +1,15 @@
+# PVC for the reclaimPolicy Retain demo (Flow 4 — edge/failure).
+# Uses a manually created StorageClass with reclaimPolicy: Retain so the PV
+# stays in Released phase after this PVC is deleted.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+    name: retain-demo
+spec:
+    accessModes:
+        - ReadWriteOnce
+    # csi-hostpath-retain-sc is a StorageClass with reclaimPolicy: Retain (see storageclass-retain.yaml).
+    storageClassName: csi-hostpath-retain-sc
+    resources:
+        requests:
+            storage: 1Gi

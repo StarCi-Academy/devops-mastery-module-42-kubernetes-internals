@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: web
+    labels:
+        # app label used by Service selector and kube-proxy to build Endpoints
+        app: web
+spec:
+    # 3 replicas so Luong 2 can observe probability chain with 3 KUBE-SEP entries
+    replicas: 3
+    selector:
+        matchLabels:
+            app: web
+    template:
+        metadata:
+            labels:
+                app: web
+        spec:
+            containers:
+                - name: nginx
+                  # pinned tag so image pull is deterministic; avoid :latest drift
+                  image: nginx:1.25
+                  ports:
+                      - containerPort: 80
+                  resources:
+                      # low request so a small kind 3-node cluster can schedule all pods
+                      requests:
+                          cpu: "50m"
+                          memory: "64Mi"
+                      limits:
+                          cpu: "200m"
+                          memory: "256Mi"
+                  livenessProbe:
+                      httpGet:
+                          path: /
+                          port: 80
+                      # liveness delay longer than readiness to avoid false-positive restarts on slow start
+                      initialDelaySeconds: 5
+                      periodSeconds: 10
+                  readinessProbe:
+                      httpGet:
+                          path: /
+                          port: 80
+                      # readiness delay short so Endpoints populate quickly for Luong 2
+                      initialDelaySeconds: 2
+                      periodSeconds: 5

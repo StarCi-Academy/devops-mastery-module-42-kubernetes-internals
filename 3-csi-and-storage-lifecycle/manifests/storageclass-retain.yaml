@@ -1,0 +1,12 @@
+# StorageClass with reclaimPolicy: Retain — PV stays Released after PVC is deleted.
+# Used for Flow 4 to demonstrate the "orphan PV" edge case.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+    name: csi-hostpath-retain-sc
+# hostpath.csi.k8s.io is the driver name registered by csi-driver-host-path.
+provisioner: hostpath.csi.k8s.io
+# Retain: PV is NOT deleted when PVC is deleted; admin must manually reclaim.
+reclaimPolicy: Retain
+# Immediate: provision as soon as PVC is created, no need to wait for a Pod.
+volumeBindingMode: Immediate

@@ -1,0 +1,16 @@
+# PVC for the writer Pod — 1Gi RWO via csi-hostpath StorageClass.
+# local-path-provisioner does NOT support VolumeSnapshot; use csi-hostpath-sc instead.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+    name: app-data
+spec:
+    # ReadWriteOnce: only one node mounts at a time — equivalent to AWS EBS, GCP PD.
+    accessModes:
+        - ReadWriteOnce
+    # csi-hostpath-sc is provisioned by csi-driver-host-path which implements CreateSnapshot gRPC.
+    storageClassName: csi-hostpath-sc
+    resources:
+        requests:
+            # 1Gi reservation; csi-hostpath enforces the limit unlike local-path-provisioner.
+            storage: 1Gi

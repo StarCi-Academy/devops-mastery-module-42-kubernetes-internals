@@ -1,0 +1,21 @@
+# PVC restore: creates a new PV pre-populated with data from app-data-snap.
+# CSI provisioner calls CreateVolume with volume_content_source.snapshot pointing at the snapshot.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+    name: app-data-restored
+spec:
+    accessModes:
+        - ReadWriteOnce
+    # Must match the StorageClass used for the source PVC (same driver handles restore).
+    storageClassName: csi-hostpath-sc
+    resources:
+        requests:
+            # Size must be >= snapshot restoreSize; cannot shrink.
+            storage: 1Gi
+    dataSource:
+        # Reference the VolumeSnapshot to clone data from.
+        name: app-data-snap
+        kind: VolumeSnapshot
+        # API group for the snapshot CRD registered by external-snapshotter.
+        apiGroup: snapshot.storage.k8s.io

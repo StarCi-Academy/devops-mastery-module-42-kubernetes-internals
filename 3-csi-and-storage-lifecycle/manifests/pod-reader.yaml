@@ -1,0 +1,35 @@
+# Deployment reader: mounts the restored PVC and reads the marker file to verify restore.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: reader
+spec:
+    replicas: 1
+    selector:
+        matchLabels:
+            app: reader
+    template:
+        metadata:
+            labels:
+                app: reader
+        spec:
+            containers:
+                - name: reader
+                  image: busybox:1.36
+                  # Keep container alive; data verification is done via kubectl exec.
+                  command: ["sh", "-c", "sleep infinity"]
+                  volumeMounts:
+                      - name: data
+                        mountPath: /data
+                  resources:
+                      requests:
+                          cpu: "10m"
+                          memory: "16Mi"
+                      limits:
+                          cpu: "100m"
+                          memory: "64Mi"
+            volumes:
+                - name: data
+                  persistentVolumeClaim:
+                      # Mounts the restored PVC, not the original — proves point-in-time recovery.
+                      claimName: app-data-restored

@@ -1,0 +1,17 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: k8s-internals
+nodes:
+    - role: control-plane
+      kubeadmConfigPatches:
+          - |
+            kind: ClusterConfiguration
+            apiServer:
+                extraArgs:
+                    audit-log-path: /var/log/audit.log
+                    v: "4"
+    - role: worker
+    - role: worker
+networking:
+    apiServerAddress: 127.0.0.1
+    apiServerPort: 6443

@@ -1,0 +1,13 @@
+# VolumeSnapshot: captures a point-in-time copy of the app-data PVC.
+# Requires csi-driver-host-path which implements CreateSnapshot gRPC.
+# external-snapshotter controller watches this object and calls CSI CreateSnapshot.
+apiVersion: snapshot.storage.k8s.io/v1
+kind: VolumeSnapshot
+metadata:
+    name: app-data-snap
+spec:
+    # Must reference the VolumeSnapshotClass whose driver implements CreateSnapshot.
+    volumeSnapshotClassName: csi-hostpath-snapclass
+    source:
+        # PVC to snapshot; snapshot reflects the PVC's state at the time of the call.
+        persistentVolumeClaimName: app-data
